@@ -5,6 +5,7 @@ import string
 import cxxfilt
 import inspect
 import subprocess
+import demangle
 import ctypes.util as cutil
 from ctypes import *
 
@@ -27,22 +28,13 @@ def convertGCC_old(mangled):
         return name.value
 
 
-vccpath = None
-if globals().get('argv'):
-    curdir = os.path.dirname(os.path.abspath(argv[0]))
-else:
-    curdir = os.path.dirname(os.path.abspath(sys.argv[0]))
-print curdir
-
-
-VCFILT = os.path.join(curdir, 'vc++filt.exe')
 def convertVCPP(mangled):
     if not ("@" in mangled or "?" in mangled): return
-    p = subprocess.Popen(VCFILT, stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-    p.stdin.write("%s\n" % mangled)
-    p.stdin.close()
-    newname = p.stdout.read().strip()
-    print newname
+    try:
+        newname = demangle.demangle(mangled)
+    except Exception as e:
+        # NotMangledError (or a parse error) — leave the symbol as-is
+        return None
     if newname != mangled:
         return newname
 ''' stolen from:    http://stackoverflow.com/questions/6526500/c-name-mangling-library-for-python
