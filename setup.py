@@ -25,5 +25,6 @@ setup  (name        = 'atlasutils',
         packages = find_packages(),
         package_data = pkgdata,
         ext_modules = mods,
-        scripts = scripts
+        scripts = scripts,
+        install_requires = ['demangle>=0.9.6']
        )
